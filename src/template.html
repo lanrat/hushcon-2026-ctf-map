@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hushcon CTF 2026 · 3D map</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<aside id="left">
+  <h1>Hushcon CTF 2026 · tower map</h1>
+  <p class="muted small">Drag to orbit · right-drag / shift-drag to pan · wheel to zoom · keys 1–4 top view of a floor, 0 all floors, Esc clears selection.</p>
+  <section>
+    <h2>Floors</h2>
+    <div id="floors"></div>
+    <div class="row"><button id="allfloors">All floors</button><button id="reset">Reset view</button></div>
+  </section>
+  <section>
+    <h2>Layout</h2>
+    <label class="sl">Floor gap <input type="range" id="gap" min="0" max="45" step="1"> <span id="gapv"></span></label>
+    <label class="sl">Wall height <input type="range" id="wallh" min="0.2" max="4.8" step="0.1"> <span id="wallhv"></span></label>
+    <label class="sl">Wall opacity <input type="range" id="wallo" min="0.1" max="1" step="0.05"> <span id="wallov"></span></label>
+  </section>
+  <section>
+    <h2>Show</h2>
+    <div id="toggles"></div>
+  </section>
+  <section>
+    <h2>Legend</h2>
+    <div id="legend"></div>
+  </section>
+  <p class="muted small" id="build"></p>
+</aside>
+<main id="view"><div id="status"></div></main>
+<aside id="right">
+  <section id="infosec"><h2>Selection</h2><div id="info"></div></section>
+  <section id="listsec">
+    <h2>Entities</h2>
+    <input id="search" type="search" placeholder="filter by name, id, type, lock" autocomplete="off">
+    <div id="list"></div>
+  </section>
+</aside>
+<div id="tip"></div>
+<script>window.__MAP_DATA__ = /*__DATA__*/;</script>
+<script>/*__JS__*/</script>
+</body>
+</html>
