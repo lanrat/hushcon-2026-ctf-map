@@ -561,11 +561,27 @@ function fitDistance(w, d, h = 0) {
   const hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
   return Math.max((d + h) / 2 / Math.tan(vf / 2), w / 2 / Math.tan(hf / 2)) * 1.08;
 }
+// Distance along `dir` from `c` at which every corner of `box` fits inside
+// `margin` of the screen, for the current aspect ratio (bisection).
+function fitBox(box, c, dir, mx = 0.9, my = mx) {
+  const corners = [];
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z));
+  const probe = camera.clone();
+  const fits = (d) => {
+    probe.position.copy(c).addScaledVector(dir, d);
+    probe.lookAt(c); probe.updateMatrixWorld(); probe.updateProjectionMatrix();
+    return corners.every((p) => { const v = p.clone().project(probe); return v.z < 1 && Math.abs(v.x) <= mx && Math.abs(v.y) <= my; });
+  };
+  let lo = 1, hi = 5000;
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; }
+  return hi;
+}
 function resetView(instant = false) {
   const box = visibleBox();
-  const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-  const dist = fitDistance(Math.max(size.x, size.z), Math.max(size.x, size.z), size.y) * 0.78;
+  const c = box.getCenter(new THREE.Vector3());
   const dir = new THREE.Vector3(0.55, 0.5, 1.0).normalize();
+  // Leave room for the phone toolbar at the top.
+  const dist = narrow.matches ? fitBox(box, c, dir, 0.97, 0.8) : fitBox(box, c, dir, 0.9);
   const pos = c.clone().addScaledVector(dir, dist);
   if (instant) { controls.target.copy(c); camera.position.copy(pos); controls.update(); }
   else flyTo(c, pos);
@@ -609,6 +625,7 @@ function worldXZ(L, x, z) { return `world x ${(x + L.offset.x).toFixed(1)}, z ${
 function select(ud) {
   state.selected = ud?.kind === 'entity' ? ud : null;
   const box = $('info');
+  $('infosec').classList.toggle('empty', !ud);
   if (!ud) { box.innerHTML = '<p class="muted">Click a marker, prop or tile for details.</p>'; selRing.visible = false; selLabel.visible = false; renderList(); return; }
   const L = ud.level;
   let html = '';
@@ -686,11 +703,11 @@ function pick(ev) {
   cands.sort((a, b) => pri(a) - pri(b) || a.distance - b.distance);
   return cands[0] ?? null;
 }
-labelRenderer.domElement.addEventListener('pointermove', (ev) => { lastHover = ev; hoverDirty = true; });
+labelRenderer.domElement.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'touch') return; lastHover = ev; hoverDirty = true; });
 labelRenderer.domElement.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
 labelRenderer.domElement.addEventListener('pointerdown', (ev) => { downAt = [ev.clientX, ev.clientY]; });
 labelRenderer.domElement.addEventListener('pointerup', (ev) => {
-  if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 4) return;
+  if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > (ev.pointerType === 'touch' ? 12 : 4)) return;
   const hit = pick(ev);
   select(hit ? udFromHit(hit) : null);
 });
@@ -730,12 +747,12 @@ function buildUI() {
   F_ALL.forEach((F, i) => {
     $('fv' + i).addEventListener('change', (ev) => { F.visible = ev.target.checked; applyVisibility(); });
   });
-  fl.querySelectorAll('[data-top]').forEach((b) => b.addEventListener('click', () => topView(+b.dataset.top)));
+  fl.querySelectorAll('[data-top]').forEach((b) => b.addEventListener('click', () => { closeDrawers(); topView(+b.dataset.top); }));
   fl.querySelectorAll('[data-solo]').forEach((b) => b.addEventListener('click', () => {
     F_ALL.forEach((F, j) => { F.visible = j === +b.dataset.solo; }); applyVisibility();
   }));
-  $('allfloors').addEventListener('click', () => { F_ALL.forEach((F) => { F.visible = true; }); applyVisibility(); resetView(); });
-  $('reset').addEventListener('click', () => resetView());
+  $('allfloors').addEventListener('click', () => { closeDrawers(); F_ALL.forEach((F) => { F.visible = true; }); applyVisibility(); resetView(); });
+  $('reset').addEventListener('click', () => { closeDrawers(); resetView(); });
 
   const slider = (id, key, fmt, apply) => {
     const el = $(id), out = $(id + 'v');
@@ -784,7 +801,7 @@ function renderList() {
   for (const F of F_ALL) {
     const items = F.ents.filter((r) => !q || [r.e.name, r.e.id, r.e.type, r.e.lock ?? ''].some((s) => s.toLowerCase().includes(q)));
     if (!items.length) continue;
-    out.push(`<details ${F.visible ? 'open' : ''}><summary>F${F.L.num} · ${esc(F.L.d.name.replace(/^IcarusXSI Tower\s*[—-]\s*/, ''))} <span class="muted">(${items.length})</span></summary>
+    out.push(`<details ${F.visible || q ? 'open' : ''}><summary>F${F.L.num} · ${esc(F.L.d.name.replace(/^IcarusXSI Tower\s*[—-]\s*/, ''))} <span class="muted">(${items.length})</span></summary>
       ${items.map((r) => `<div class="item${state.selected === r ? ' sel' : ''}" data-f="${F.L.num - 1}" data-id="${esc(r.e.id)}">
         <span class="dot" style="background:${hex(entityColor(r.e))}"></span><span class="nm">${esc(r.e.name)}</span>
         <span class="id">${esc(r.e.id)} · c${r.e.col} r${r.e.row}</span></div>`).join('')}</details>`);
@@ -792,7 +809,7 @@ function renderList() {
   $('list').innerHTML = out.join('') || '<p class="muted">No match.</p>';
   $('list').querySelectorAll('.item').forEach((el) => el.addEventListener('click', () => {
     const rec = F_ALL[+el.dataset.f].ents.find((r) => r.e.id === el.dataset.id);
-    focusEntity(rec); select(rec);
+    closeDrawers(); focusEntity(rec); select(rec);
   }));
 }
 
@@ -810,6 +827,29 @@ function resize() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(container);
+
+// Phone layout: panels become drawers, the selection becomes a bottom sheet.
+const narrow = window.matchMedia('(max-width: 900px)');
+function closeDrawers() {
+  $('left').classList.remove('open'); $('right').classList.remove('open'); $('scrim').classList.remove('on');
+}
+function toggleDrawer(id) {
+  const el = $(id), open = !el.classList.contains('open');
+  closeDrawers();
+  if (open) { el.classList.add('open'); $('scrim').classList.add('on'); }
+}
+function placeInfo() {
+  const info = $('infosec');
+  if (narrow.matches) { info.classList.add('sheet'); document.body.appendChild(info); }
+  else { info.classList.remove('sheet'); $('right').prepend(info); closeDrawers(); }
+}
+$('mControls').addEventListener('click', () => toggleDrawer('left'));
+$('mList').addEventListener('click', () => toggleDrawer('right'));
+$('scrim').addEventListener('click', closeDrawers);
+$('infoClose').addEventListener('click', () => select(null));
+narrow.addEventListener('change', placeInfo);
+placeInfo();
 
 function tick(now) {
   if (anim) {

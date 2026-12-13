@@ -23,7 +23,15 @@ The level files are not in this repo. They are the game's level JSON for floors 
 their layout fields.
 
 `node shoot.mjs` takes check screenshots into `shots/` (headless Chromium via Playwright,
-`npx playwright install chromium` first).
+`npx playwright install chromium` first). `node shoot-mobile.mjs [url]` runs the phone
+checks (iPhone-sized portrait and landscape): drawers, tap to select, list jump, one-finger
+orbit and pinch zoom.
+
+## Phones
+
+Below 900 px wide the 3D view fills the screen. **Floors** and **Entities** open as
+drawers. Tapping a marker, prop or tile shows its details in a bottom sheet, or in a side
+panel on a landscape phone. One finger orbits, two fingers pan and pinch-zoom.
 
 ## Floor alignment
 

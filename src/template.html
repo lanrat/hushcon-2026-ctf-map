@@ -2,14 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
 <title>Hushcon CTF 2026 · 3D map</title>
 <style>/*__CSS__*/</style>
 </head>
 <body>
 <aside id="left">
   <h1>Hushcon CTF 2026 · tower map</h1>
-  <p class="muted small">Drag to orbit · right-drag / shift-drag to pan · wheel to zoom · keys 1–4 top view of a floor, 0 all floors, Esc clears selection.</p>
+  <p class="muted small desk">Drag to orbit · right-drag / shift-drag to pan · wheel to zoom · keys 1–4 top view of a floor, 0 all floors, Esc clears selection.</p>
+  <p class="muted small touch">One finger to orbit · two fingers to pan and pinch-zoom · tap a marker, prop or tile for details.</p>
   <section>
     <h2>Floors</h2>
     <div id="floors"></div>
@@ -32,8 +34,10 @@
   <p class="muted small" id="build"></p>
 </aside>
 <main id="view"><div id="status"></div></main>
+<div id="mbar"><button id="mControls" aria-label="Floors and layers">Floors</button><span id="mtitle">Hushcon tower map</span><button id="mList" aria-label="Entity list">Entities</button></div>
+<div id="scrim"></div>
 <aside id="right">
-  <section id="infosec"><h2>Selection</h2><div id="info"></div></section>
+  <section id="infosec"><h2>Selection</h2><button id="infoClose" aria-label="Close details">×</button><div id="info"></div></section>
   <section id="listsec">
     <h2>Entities</h2>
     <input id="search" type="search" placeholder="filter by name, id, type, lock" autocomplete="off">

@@ -54,3 +54,51 @@ summary { cursor: pointer; padding: 4px 0; font-weight: 600; }
 .item .id { grid-column: 2; color: #7d8794; font-size: 11px; }
 .item:hover { background: #222b37; }
 .item.sel { background: #2b3a52; }
+
+/* ---------- phones and narrow windows ---------- */
+#mbar, #scrim, #infoClose, .touch { display: none; }
+@media (max-width: 900px) {
+  html, body { height: 100%; }
+  body { display: block; }
+  .desk { display: none; } .touch { display: block; }
+  #view { position: fixed; inset: 0; }
+  #mbar { display: flex; position: fixed; top: 0; left: 0; right: 0; z-index: 20; gap: 8px; align-items: center;
+    padding: 8px; padding-top: max(8px, env(safe-area-inset-top)); pointer-events: none;
+    padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));
+    background: linear-gradient(#0e1116f0, #0e111600); }
+  #mbar button { pointer-events: auto; font-size: 14px; padding: 8px 12px; background: #1b222cf0; }
+  #mtitle { flex: 1; text-align: center; font-weight: 600; color: #fff; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  aside { position: fixed; top: 0; bottom: 0; z-index: 30; width: min(88vw, 360px); border: 0;
+    transition: transform .22s ease; box-shadow: 0 0 28px #000c; padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+  #left { left: 0; transform: translateX(-105%); padding-left: max(12px, env(safe-area-inset-left)); }
+  #right { right: 0; transform: translateX(105%); padding-right: max(12px, env(safe-area-inset-right)); }
+  #left.open, #right.open { transform: none; }
+  #scrim { position: fixed; inset: 0; z-index: 25; background: #0009; }
+  #scrim.on { display: block; }
+  #status, #tip { display: none !important; }
+  #infosec.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 22; max-height: 42vh; overflow-y: auto;
+    background: #151a21f7; border-top: 1px solid #344052; border-radius: 14px 14px 0 0; box-shadow: 0 -6px 24px #0008;
+    padding: 4px 14px calc(12px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+  #infosec.sheet.empty { display: none; }
+  #infosec.sheet h2 { margin-top: 8px; }
+  #infoClose { display: block; position: absolute; right: 8px; top: 6px; font-size: 20px; line-height: 1; padding: 6px 12px; }
+  #infosec:not(.sheet) #infoClose { display: none; }
+  button { min-height: 34px; }
+  .floorrow { padding: 8px 0; }
+  .floorrow .btns button { padding: 4px 12px; font-size: 13px; }
+  #toggles label { padding: 6px 0; }
+  input[type=checkbox] { width: 18px; height: 18px; vertical-align: -4px; }
+  .sl { grid-template-columns: 82px 1fr 46px; padding: 6px 0; }
+  #search { font-size: 16px; padding: 8px 10px; } /* 16px stops iOS zooming on focus */
+  .item { padding: 8px 6px; }
+  .lbl { font-size: 10px; }
+  .lbl.floor { font-size: 11px; padding: 1px 6px; }
+  .lbl.link { font-size: 10px; }
+}
+
+/* Short landscape phones: details as a right-hand panel, not a bottom sheet. */
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+  #infosec.sheet { left: auto; top: calc(52px + env(safe-area-inset-top)); bottom: 8px; right: max(8px, env(safe-area-inset-right));
+    width: min(42vw, 330px); max-height: none; border: 1px solid #344052; border-radius: 12px; padding-bottom: 12px; }
+}
