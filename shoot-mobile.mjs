@@ -29,11 +29,12 @@ for (const [tag, dev] of [['portrait', devices['iPhone 13']], ['landscape', devi
   const shot = (n) => page.screenshot({ path: path.join(out, `m_${tag}_${n}.png`) });
   await shot('1_start');
 
+  const settled = (sel) => page.waitForFunction((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; }, sel, { timeout: 3000 }).catch(() => {});
   const vis = (sel) => page.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return r.right > 0 && r.left < innerWidth && getComputedStyle(el).display !== 'none'; });
   check(!(await vis('#left')) && !(await vis('#right')), `${tag}: panels hidden at start`);
   check(!(await vis('#infosec')), `${tag}: no details sheet at start`);
 
-  await page.tap('#mControls'); await page.waitForTimeout(400);
+  await page.tap('#mControls'); await settled('#left');
   check(await vis('#left'), `${tag}: Floors drawer opens`);
   await shot('2_floors_drawer');
   await page.tap('[data-top="3"]'); await page.waitForTimeout(1200);
@@ -54,7 +55,7 @@ for (const [tag, dev] of [['portrait', devices['iPhone 13']], ['landscape', devi
   await page.tap('#infoClose'); await page.waitForTimeout(300);
   check(!(await vis('#infosec')), `${tag}: × closes the sheet`);
 
-  await page.tap('#mList'); await page.waitForTimeout(400);
+  await page.tap('#mList'); await settled('#right');
   check(await vis('#right'), `${tag}: Entities drawer opens`);
   await page.fill('#search', 'freight');
   await shot('5_list');
